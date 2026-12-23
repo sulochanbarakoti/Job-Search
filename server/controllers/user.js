@@ -7,12 +7,12 @@ require("dotenv").config();
 
 //New user registration
 const createUser = async (req, res) => {
-  // Assuming the file path is available in req.file.path
-  const image = req.file ? req.file.path : undefined;
+  const image = req.file
+    ? `/service/uploads/${req.file.filename}`
+    : undefined;
 
   //   // Extract data from request body
   const { fullname, username, email, phone, password } = req.body;
-  console.log(image);
   // Create a new user instance
   const newUser = new User({
     fullname,
@@ -26,10 +26,20 @@ const createUser = async (req, res) => {
     const savedUser = await User.create(newUser);
     res.status(201).json({
       msg: "User registered successfully",
-      user: savedUser,
+      user: {
+        id: savedUser.id,
+        fullname: savedUser.fullname,
+        username: savedUser.username,
+        email: savedUser.email,
+      },
     });
   } catch (error) {
     console.error(error);
+    if (error.code === 11000) {
+      return res
+        .status(409)
+        .json({ msg: "That username or email is already registered." });
+    }
     res.status(500).json({ msg: "Internal Server Error" });
   }
 };

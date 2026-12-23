@@ -1,10 +1,10 @@
 const Job = require("../modules/jobs");
-const verifyToken = require("../service/auth");
 
-//new member registration
 const newJob = async (req, res) => {
   try {
-    const image = req.file ? req.file.path : undefined;
+    const image = req.file
+      ? `/service/uploads/${req.file.filename}`
+      : undefined;
     const {
       job_title,
       company,
@@ -33,14 +33,14 @@ const newJob = async (req, res) => {
       job_level,
       image,
     });
-    const token = req.cookies.token;
-    const res = await Job.create(data);
-    res.status(200).json({
+    const createdJob = await Job.create(data);
+    res.status(201).json({
       msg: "Job added successfully",
-      user: res,
+      job: createdJob,
     });
   } catch (error) {
-    res.status(401).send({ protected: true, msg: "error" });
+    console.error(error);
+    res.status(500).json({ msg: "Unable to create the job." });
   }
 };
 
@@ -48,18 +48,22 @@ const getAllJobs = async (req, res) => {
   try {
     const jobs = await Job.find();
     res.status(200).json(jobs);
-  } catch (err) {
-    res.status(401).send({ protected: true, msg: "error" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ msg: "Unable to load jobs." });
   }
 };
 
 const deleteJob = async (req, res) => {
   try {
-    const res = await Job.findByIdAndDelete(req.params.id);
-    if (!res) return res.status(404).send("No job with this id found.");
-    res.status(200).send({ msg: "The job has been deleted." });
+    const deletedJob = await Job.findByIdAndDelete(req.params.id);
+    if (!deletedJob) {
+      return res.status(404).json({ msg: "No job with this id was found." });
+    }
+    res.status(200).json({ msg: "The job has been deleted." });
   } catch (error) {
-    res.send(error);
+    console.error(error);
+    res.status(500).json({ msg: "Unable to delete the job." });
   }
 };
 

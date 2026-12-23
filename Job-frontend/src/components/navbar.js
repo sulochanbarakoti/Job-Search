@@ -1,39 +1,66 @@
 import React, { useContext } from "react";
-import { Navbar, Container, Image, Button } from "react-bootstrap";
+import { Button, Container, Image, Nav, Navbar } from "react-bootstrap";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../media/logo.jpg";
-import { CgProfile } from "react-icons/cg";
 import { UserContext } from "../context/userContext";
-import { Link } from "react-router-dom";
 
 const NavbarSystem = () => {
-  const { userData } = useContext(UserContext);
+  const {
+    userData,
+    setUserData,
+    setMyToken,
+    isAdmin,
+    setIsAdmin,
+  } = useContext(UserContext);
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    setUserData("");
+    setMyToken("");
+    setIsAdmin(false);
+    navigate("/");
+  };
+
   return (
-    <Navbar id="navbar-system">
+    <Navbar id="navbar-system" expand="lg" className="site-navbar">
       <Container>
-        <Navbar.Brand href="/">
-          <Image src={logo} style={{ height: "40px", width: "150px" }} />
+        <Navbar.Brand as={Link} to="/" aria-label="Taitosi home">
+          <Image src={logo} alt="Taitosi" className="site-logo" />
         </Navbar.Brand>
-        <Navbar.Toggle />
-        <Navbar.Collapse className="justify-content-end">
-          {userData ? (
-            <Navbar.Text>
-              <CgProfile style={{ marginBottom: 2 }} size={20} color="black" />
-              <a href="#login" className="fw-semibold p-1 text-black">
-                {userData}
-              </a>
-            </Navbar.Text>
-          ) : (
-            <Navbar.Text>
-              <Link to="/registration">
-                <Button variant="success" className="me-2">
-                  Signup
+        <Navbar.Toggle aria-controls="main-navigation" />
+        <Navbar.Collapse id="main-navigation">
+          <Nav className="ms-auto align-items-lg-center gap-lg-3">
+            <Nav.Link as={Link} to="/search">
+              Find jobs
+            </Nav.Link>
+            {isAdmin && (
+              <Nav.Link as={Link} to="/dashboard">
+                Dashboard
+              </Nav.Link>
+            )}
+            {userData ? (
+              <>
+                <span className="site-user-name">Hi, {userData}</span>
+                <Button variant="outline-success" onClick={handleLogout}>
+                  Sign out
                 </Button>
-              </Link>
-              <Link to="/login">
-                <Button variant="success">Login</Button>
-              </Link>
-            </Navbar.Text>
-          )}
+              </>
+            ) : (
+              <>
+                <Nav.Link as={Link} to="/login">
+                  Sign in
+                </Nav.Link>
+                <Button
+                  as={Link}
+                  to="/registration"
+                  variant="success"
+                  className="site-nav-cta"
+                >
+                  Create account
+                </Button>
+              </>
+            )}
+          </Nav>
         </Navbar.Collapse>
       </Container>
     </Navbar>

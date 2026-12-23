@@ -1,303 +1,299 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
-import { Container, Dropdown, Form, Row, Col } from "react-bootstrap";
+import { Alert, Button, Col, Container, Form, Row } from "react-bootstrap";
+
+const emptyForm = {
+  job_title: "",
+  company: "",
+  open_date: "",
+  close_date: "",
+  description: "",
+  qualification: "",
+  application_instruction: "",
+  job_type: "",
+  location: "",
+  category: "",
+  job_level: "",
+  image: null,
+};
 
 const AddJobForm = () => {
-  const [validated, setValidate] = useState(false);
-  const [Category, setCategory] = useState([]);
-  const [City, setCity] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedCity, setSelectedCity] = useState("");
-  const [imageData, setImageData] = useState("");
-  const [formData, setFormData] = useState({
-    job_title: "",
-    company: "",
-    open_date: "",
-    close_date: "",
-    description: "",
-    qualification: "",
-    application_instruction: "",
-    job_type: "",
-    location: "",
-    category: "",
-    job_level: "",
-    image: null,
-  }); //initializing the form data with empty strings.
+  const [validated, setValidated] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [formData, setFormData] = useState(emptyForm);
+  const [optionsError, setOptionsError] = useState("");
+  const [message, setMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const getCategories = async () => {
+    const fetchOptions = async () => {
       try {
-        const res = await axios.get(
-          "http://localhost:3001/api/v1/add/category"
+        const [categoryResponse, cityResponse] = await Promise.all([
+          axios.get("http://localhost:3001/api/v1/add/category"),
+          axios.get("http://localhost:3001/api/v1/add/city"),
+        ]);
+        setCategories(categoryResponse.data);
+        setCities(cityResponse.data);
+      } catch {
+        setOptionsError(
+          "Categories and locations couldn't be loaded. Please refresh and try again."
         );
-        console.log(res);
-        setCategory(res.data);
-      } catch (error) {
-        console.error(error);
       }
     };
-    const getCities = async () => {
-      try {
-        const cityRes = await axios.get(
-          "http://localhost:3001/api/v1/add/city"
-        );
-        setCity(cityRes.data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    getCategories();
-    getCities();
+    fetchOptions();
   }, []);
 
-  //handle the click event
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prevFormData) => ({ ...prevFormData, [name]: value }));
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((previous) => ({ ...previous, [name]: value }));
+    setErrorMessage("");
+    setMessage("");
   };
 
-  //handle files changes
-  const handleFiles = (e) => {
-    const file = e.target.files[0];
-    setFormData((prevFormData) => ({ ...prevFormData, image: file }));
+  const handleFileChange = (event) => {
+    setFormData((previous) => ({
+      ...previous,
+      image: event.target.files[0] || null,
+    }));
+    setErrorMessage("");
   };
 
-  //handle the submit  event of the form.
-  const handleSubmit = async (e) => {
-    const form = e.currentTarget;
-    if (form.checkValidity() === false) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setValidated(true);
+    setMessage("");
+    setErrorMessage("");
 
-    const dataToSend = new FormData();
-    dataToSend.append("job_title", formData.job_title);
-    dataToSend.append("company", formData.company);
-    dataToSend.append("open_date", formData.open_date);
-    dataToSend.append("close_date", formData.close_date);
-    dataToSend.append("description", formData.description);
-    dataToSend.append("qualification", formData.qualification);
-    dataToSend.append(
-      "application_instruction",
-      formData.application_instruction
-    );
-    dataToSend.append("job_type", formData.job_type);
-    dataToSend.append("location", selectedCity);
-    dataToSend.append("category", selectedCategory);
-    dataToSend.append("job_level", formData.job_level);
-    dataToSend.append("image", formData.image);
+    const form = event.currentTarget;
+    if (!form.checkValidity()) return;
+
+    setIsSubmitting(true);
+    const payload = new FormData();
+    Object.entries(formData).forEach(([key, value]) => {
+      if (value !== null) payload.append(key, value);
+    });
+
     try {
-      console.log(formData);
       const response = await axios.post(
         "http://localhost:3001/api/v1/create/job",
-        dataToSend
+        payload
       );
-      console.log(response);
-    } catch (error) {}
-    console.log(dataToSend);
+      setMessage(response.data.msg || "Job added successfully.");
+      setFormData(emptyForm);
+      setValidated(false);
+      form.reset();
+    } catch (error) {
+      setErrorMessage(
+        error.response?.data?.msg || "Unable to add this job. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
   return (
-    <Container
-      id="add-member"
-      className="d-flex justify-content-center  align-items-center fw-semibold rounded py-3"
-    >
-      <Form validated={validated}>
-        <Row className="pb-3">
-          <Col>
-            <Form.Group className="pe-5">
-              <Form.Label>Job Title:</Form.Label>
-              <Form.Control
-                type="text"
-                name="job_title"
-                placeholder="Enter full name"
-                onChange={handleChange}
-                required
-              />
-            </Form.Group>
-          </Col>
-          <Col>
-            {" "}
+    <Container className="job-editor">
+      <div className="job-editor-heading">
+        <span className="section-eyebrow">EMPLOYER TOOLS</span>
+        <h1>Post a job</h1>
+        <p>Share an opportunity with job seekers on Taitosi.</p>
+      </div>
+      {optionsError && <Alert variant="danger">{optionsError}</Alert>}
+      {message && <Alert variant="success">{message}</Alert>}
+      {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
+
+      <Form noValidate validated={validated} onSubmit={handleSubmit}>
+        <Row className="g-3">
+          <Col md={6}>
             <Form.Group>
-              <Form.Label>Company:</Form.Label>
+              <Form.Label>Job title</Form.Label>
               <Form.Control
-                type="text"
-                name="company"
-                placeholder="Enter title"
+                name="job_title"
+                value={formData.job_title}
                 onChange={handleChange}
+                placeholder="e.g. Software Developer"
                 required
               />
+              <Form.Control.Feedback type="invalid">
+                Enter a job title.
+              </Form.Control.Feedback>
             </Form.Group>
           </Col>
-        </Row>
-        <Row className="pb-3">
-          <Col>
-            <Form.Group className="pe-5">
-              <Form.Label>Open Date:</Form.Label>
+          <Col md={6}>
+            <Form.Group>
+              <Form.Label>Company</Form.Label>
+              <Form.Control
+                name="company"
+                value={formData.company}
+                onChange={handleChange}
+                placeholder="Company name"
+                required
+              />
+              <Form.Control.Feedback type="invalid">
+                Enter a company name.
+              </Form.Control.Feedback>
+            </Form.Group>
+          </Col>
+          <Col md={6}>
+            <Form.Group>
+              <Form.Label>Opening date</Form.Label>
               <Form.Control
                 type="date"
                 name="open_date"
-                placeholder="Enter your email"
+                value={formData.open_date}
                 onChange={handleChange}
                 required
               />
             </Form.Group>
           </Col>
-          <Col>
+          <Col md={6}>
             <Form.Group>
-              <Form.Label>Close Date:</Form.Label>
+              <Form.Label>Closing date</Form.Label>
               <Form.Control
                 type="date"
                 name="close_date"
-                placeholder="Enter phone"
+                value={formData.close_date}
                 onChange={handleChange}
+                min={formData.open_date || undefined}
                 required
               />
             </Form.Group>
           </Col>
-        </Row>
-        <Row className="pb-3">
-          <Col>
-            <Form.Group className="pb-3 pe-5">
-              <Form.Label>Select Category:</Form.Label>
-              <Dropdown>
-                <Dropdown.Toggle variant="success" id="dropdown-basic">
-                  {selectedCategory || "Choose a category"}
-                </Dropdown.Toggle>
-                <Dropdown.Menu className="py-2 text-start">
-                  {Array.isArray(Category) &&
-                    Category.map((data, index) => (
-                      <Dropdown.Item
-                        key={index}
-                        value={data.category}
-                        name="category"
-                        onClick={() => setSelectedCategory(data.category)}
-                      >
-                        {data.category}
-                      </Dropdown.Item>
-                    ))}
-                </Dropdown.Menu>
-              </Dropdown>
+          <Col md={6}>
+            <Form.Group>
+              <Form.Label>Category</Form.Label>
+              <Form.Select
+                name="category"
+                value={formData.category}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Choose a category</option>
+                {categories.map((item) => (
+                  <option key={item._id} value={item.category}>
+                    {item.category}
+                  </option>
+                ))}
+              </Form.Select>
             </Form.Group>
           </Col>
-          <Col>
-            <Form.Group className="pb-3">
-              <Form.Label>Select City:</Form.Label>
-              <Dropdown>
-                <Dropdown.Toggle variant="success" id="dropdown-basic">
-                  {selectedCity || "Choose a City"}
-                </Dropdown.Toggle>
-                <Dropdown.Menu className="py-2 text-start">
-                  {City.map((data, index) => (
-                    <Dropdown.Item
-                      key={index}
-                      onClick={() => setSelectedCity(data.city)}
-                    >
-                      {data.city}
-                    </Dropdown.Item>
-                  ))}
-                </Dropdown.Menu>
-              </Dropdown>
+          <Col md={6}>
+            <Form.Group>
+              <Form.Label>Location</Form.Label>
+              <Form.Select
+                name="location"
+                value={formData.location}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Choose a location</option>
+                {cities.map((item) => (
+                  <option key={item._id} value={item.city}>
+                    {item.city}
+                  </option>
+                ))}
+              </Form.Select>
             </Form.Group>
           </Col>
+          <Col md={6}>
+            <Form.Group>
+              <Form.Label>Employment type</Form.Label>
+              <Form.Select
+                name="job_type"
+                value={formData.job_type}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Choose employment type</option>
+                <option value="part-time">Part time</option>
+                <option value="full-time">Full time</option>
+              </Form.Select>
+            </Form.Group>
+          </Col>
+          <Col md={6}>
+            <Form.Group>
+              <Form.Label>Experience level</Form.Label>
+              <Form.Select
+                name="job_level"
+                value={formData.job_level}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Choose experience level</option>
+                <option value="intern">Intern</option>
+                <option value="junior">Junior</option>
+                <option value="senior">Senior</option>
+              </Form.Select>
+            </Form.Group>
+          </Col>
+          <Col xs={12}>
+            <Form.Group>
+              <Form.Label>Job description</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={4}
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                placeholder="Describe the role and responsibilities"
+                required
+              />
+            </Form.Group>
+          </Col>
+          <Col xs={12}>
+            <Form.Group>
+              <Form.Label>Qualifications</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={3}
+                name="qualification"
+                value={formData.qualification}
+                onChange={handleChange}
+                placeholder="List the skills and experience needed"
+                required
+              />
+            </Form.Group>
+          </Col>
+          <Col xs={12}>
+            <Form.Group>
+              <Form.Label>Application instructions</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={2}
+                name="application_instruction"
+                value={formData.application_instruction}
+                onChange={handleChange}
+                placeholder="Provide an application URL or contact details"
+                required
+              />
+            </Form.Group>
+          </Col>
+          <Col xs={12}>
+            <Form.Group>
+              <Form.Label>Job image</Form.Label>
+              <Form.Control
+                type="file"
+                name="image"
+                accept="image/*"
+                onChange={handleFileChange}
+                required
+              />
+            </Form.Group>
+          </Col>
+          <Col xs={12}>
+            <Button
+              type="submit"
+              variant="success"
+              className="w-100"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Publishing..." : "Publish job"}
+            </Button>
+          </Col>
         </Row>
-        <Form.Group className="pb-3">
-          <Form.Label>Description:</Form.Label>
-          <Form.Control
-            as="textarea"
-            placeholder="Give  a brief description ..."
-            name="description"
-            onChange={handleChange}
-            required
-          />
-        </Form.Group>
-        <Form.Group className="pb-3">
-          <Form.Label>Qualification:</Form.Label>
-          <Form.Control
-            as="textarea"
-            placeholder="Give  a brief description ..."
-            name="qualification"
-            onChange={handleChange}
-            required
-          />
-        </Form.Group>
-        <Form.Group className="pb-3">
-          <Form.Label>Application Instruction:</Form.Label>
-          <Form.Control
-            as="textarea"
-            placeholder="Give  a brief description ..."
-            name="application_instruction"
-            onChange={handleChange}
-            required
-          />
-        </Form.Group>
-        <Form.Group className="pb-3">
-          <Form.Label className="pe-2">Job Type:</Form.Label>
-          <Form.Check
-            inline
-            label="Part Time"
-            value="part-time"
-            type="radio"
-            name="job_type"
-            onChange={handleChange}
-            required
-          />
-          <Form.Check
-            inline
-            label="Full Time"
-            value="full-time"
-            type="radio"
-            name="job_type"
-            onChange={handleChange}
-            required
-          />
-        </Form.Group>
-        <Form.Group className="pb-3">
-          <Form.Label className="pe-2">Job Level:</Form.Label>
-          <Form.Check
-            inline
-            label="Intern"
-            value="intern"
-            type="radio"
-            name="job_level"
-            onChange={handleChange}
-            required
-          />
-          <Form.Check
-            inline
-            label="Junior"
-            value="junior"
-            type="radio"
-            name="job_level"
-            onChange={handleChange}
-            required
-          />
-          <Form.Check
-            inline
-            label="Senior"
-            value="senior"
-            type="radio"
-            name="job_level"
-            onChange={handleChange}
-            required
-          />
-        </Form.Group>
-        <Form.Group>
-          <Form.Label>Image:</Form.Label>
-          <Form.Control
-            type="file"
-            name="image"
-            onChange={handleFiles}
-            required
-          />
-        </Form.Group>
-        <Form.Group className="pt-4">
-          <Form.Control
-            type="submit"
-            value="Add New Job"
-            className="btn btn-success w-100"
-            onClick={handleSubmit}
-          />
-        </Form.Group>
       </Form>
     </Container>
   );

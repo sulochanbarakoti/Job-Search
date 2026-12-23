@@ -14,8 +14,8 @@ import { MdDeleteForever } from "react-icons/md";
 const AddCity = () => {
   const [getCity, setGetCity] = useState([]);
   const [cityName, setCityName] = useState({ city: "" });
-  const [alertShow, setAlertShow] = useState(true);
   const [msg, setMsg] = useState("");
+  const [messageType, setMessageType] = useState("success");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -23,14 +23,15 @@ const AddCity = () => {
         const response = await axios.get(
           "http://localhost:3001/api/v1/add/city"
         );
-        console.log(response.data);
         setGetCity(response.data);
       } catch (error) {
         console.error(error);
+        setMessageType("danger");
+        setMsg("Unable to load locations.");
       }
     };
     fetchData();
-  }, [alertShow]);
+  }, []);
 
   const handleSave = async () => {
     try {
@@ -39,36 +40,33 @@ const AddCity = () => {
         cityName
       );
       setMsg(response.data.msg);
-      setAlertShow(false);
-      setTimeout(() => {
-        setAlertShow(true);
-      }, 2000);
+      setMessageType("success");
+      setGetCity((previous) => [...previous, response.data.city]);
       setCityName({ city: "" });
     } catch (error) {
-      console.error(error);
+      setMessageType("danger");
+      setMsg(error.response?.data?.msg || "Unable to add location.");
     }
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setCityName({ [name]: value });
-    console.log(cityName);
+    setMsg("");
   };
 
   const handleDelete = async (id) => {
-    console.log(id);
     if (window.confirm("Are you sure?")) {
       try {
         const response = await axios.delete(
           `http://localhost:3001/api/v1/delete/city/${id}`
         );
         setMsg(response.data.msg);
-        setAlertShow(false);
-        setTimeout(() => {
-          setAlertShow(true);
-        }, 2000);
+        setMessageType("success");
+        setGetCity((previous) => previous.filter((city) => city._id !== id));
       } catch (error) {
-        console.error(error);
+        setMessageType("danger");
+        setMsg(error.response?.data?.msg || "Unable to delete location.");
       }
     }
   };
@@ -79,7 +77,12 @@ const AddCity = () => {
         <Row>
           <h1 className="mt-5">Add City</h1>
           <Col>
-            <Form>
+            <Form
+              onSubmit={(event) => {
+                event.preventDefault();
+                handleSave();
+              }}
+            >
               <Form.Group>
                 <Form.Label>Name of the City: </Form.Label>
                 <Form.Control
@@ -88,15 +91,18 @@ const AddCity = () => {
                   value={cityName.city}
                   onChange={handleChange}
                   placeholder="Enter name"
+                  required
                 />
               </Form.Group>
+              <Button type="submit" className="btn-success mt-3 mb-2">
+                Save
+              </Button>
             </Form>
-            <Button className="btn-success mt-3 mb-2" onClick={handleSave}>
-              Save
-            </Button>
-            <Alert style={{ width: "auto" }} hidden={alertShow}>
-              {msg}
-            </Alert>
+            {msg && (
+              <Alert variant={messageType} style={{ width: "auto" }}>
+                {msg}
+              </Alert>
+            )}
           </Col>
         </Row>
         <Row className="mt-2">

@@ -1,86 +1,111 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
-import { Container, Row, Col, Image, Button } from "react-bootstrap";
+import { Alert, Button, Card, Col, Container, Image, Row, Spinner } from "react-bootstrap";
+import getJobImageUrl from "../utils/jobImage";
+
+const jobsEndpoint = "http://localhost:3001/api/v1/get/jobs";
 
 const DashboardDefault = () => {
-  const [allJobs, setAllJobs] = useState([]);
+  const [jobs, setJobs] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
   useEffect(() => {
-    const jobs = async () => {
-      const response = await axios.get("http://localhost:3001/api/v1/get/jobs");
-      setAllJobs(response.data);
+    let isMounted = true;
+    axios
+      .get(jobsEndpoint)
+      .then((response) => {
+        if (isMounted) {
+          setJobs(Array.isArray(response.data) ? response.data : []);
+        }
+      })
+      .catch(() => {
+        if (isMounted) setErrorMessage("Unable to load job listings.");
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
     };
-    jobs();
   }, []);
 
   const handleDelete = async (id) => {
+    if (!window.confirm("Delete this job listing?")) return;
+    setErrorMessage("");
+    setSuccessMessage("");
     try {
-      console.log(id);
-      const res = await axios.delete(
+      const response = await axios.delete(
         `http://localhost:3001/api/v1/delete/job/${id}`
       );
-      window.location.reload();
+      setJobs((previous) => previous.filter((job) => job._id !== id));
+      setSuccessMessage(response.data.msg || "Job deleted.");
     } catch (error) {
-      console.error(error);
+      setErrorMessage(error.response?.data?.msg || "Unable to delete this job.");
     }
   };
 
-  const getImage = (imagePath) => {
-    const baseUrl = "http://localhost:3001/";
-    const formattedPath = imagePath.replace(/\\/g, "/"); // Replace backslashes with forward slashes
-    const url = baseUrl + formattedPath;
-    return url;
-  };
-
   return (
-    <Container>
-      <Row>
-        <div className="text-center">
-          <h3>Hello, Welcome to the Dashboard!</h3> Here you can add a new job
-          and view and delete the jobs.
+    <Container className="dashboard-jobs">
+      <div className="dashboard-page-heading">
+        <span className="section-eyebrow">EMPLOYER TOOLS</span>
+        <h1>Manage job listings</h1>
+        <p>Review or remove openings posted to Taitosi.</p>
+      </div>
+      {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
+      {successMessage && <Alert variant="success">{successMessage}</Alert>}
+
+      {isLoading ? (
+        <div className="jobs-state" role="status">
+          <Spinner animation="border" variant="success" />
+          <span>Loading job listings...</span>
         </div>
-      </Row>
-      <Row>
-        {allJobs.map((job, index) => (
-          <Row id="job-style" className="m-2 w-100" key={index}>
-            <Col xs={2}>
-              <Image
-                src={getImage(job.image)}
-                alt="Job Image"
-                style={{ height: "120px", width: "120px" }}
-              />
+      ) : jobs.length ? (
+        <Row className="g-3">
+          {jobs.map((job) => (
+            <Col key={job._id} xs={12}>
+              <Card className="dashboard-job-card">
+                <Row className="g-0 align-items-center">
+                  {getJobImageUrl(job.image) && (
+                    <Col xs={12} md={2}>
+                      <Image
+                        src={getJobImageUrl(job.image)}
+                        alt=""
+                        className="dashboard-job-image"
+                      />
+                    </Col>
+                  )}
+                  <Col>
+                    <Card.Body>
+                      <Card.Title>{job.job_title || "Untitled position"}</Card.Title>
+                      <Card.Subtitle className="mb-2 text-muted">
+                        {job.company || "Company"}
+                        {job.location ? ` · ${job.location}` : ""}
+                      </Card.Subtitle>
+                      <Card.Text>{job.description}</Card.Text>
+                    </Card.Body>
+                  </Col>
+                  <Col xs={12} md="auto" className="p-3">
+                    <Button
+                      variant="outline-danger"
+                      onClick={() => handleDelete(job._id)}
+                    >
+                      Delete job
+                    </Button>
+                  </Col>
+                </Row>
+              </Card>
             </Col>
-            <Col xs={8}>
-              <h3 className="text-start fw-bold">{job.job_title}</h3>
-              <h5>{job.company}</h5>
-              <div>{job.description}</div>
-            </Col>
-            <Col xs={2}>
-              <Button variant="danger" onClick={() => handleDelete(job._id)}>
-                Delete Job
-              </Button>
-            </Col>
-          </Row>
-        ))}
-      </Row>
-      {/* <Row id="job-style">
-        <Col xs={2}>
-          <Image
-            src="https://th.bing.com/th/id/OIG.MxQxUggA0RKmKdTjwAqw"
-            style={{ height: "120px", width: "120px" }}
-          />
-        </Col>
-        <Col xs={8}>
-          <h4 className="text-start">Designer</h4>
-          <h5>Google</h5>
-          <h6>
-            We are looking for interns for the Church's service center in
-            Peltola, Oulu.
-          </h6>
-        </Col>
-        <Col xs={2}>
-          <Button variant="primary">Delete Job</Button>
-        </Col>
-      </Row> */}
+          ))}
+        </Row>
+      ) : (
+        <div className="jobs-empty-state">
+          <h3>No job listings yet</h3>
+          <p>Use “Post a job” to publish your first opening.</p>
+        </div>
+      )}
     </Container>
   );
 };

@@ -1,94 +1,77 @@
 import React, { useState } from "react";
-// import logo from "../media/logo.jpg";
-// import { CgProfile } from "react-icons/cg";
-// import { UserContext } from "../context/userContext";
-import { Row, Col, Button, Stack } from "react-bootstrap";
-// import DashSide from "../components/DashSide";
+import { Button, Container, Nav } from "react-bootstrap";
 import { IoIosAddCircle } from "react-icons/io";
-import DashNav from "../components/DashNav";
+import { Link } from "react-router-dom";
+import NavbarSystem from "../components/navbar";
 import AddJobForm from "../components/AddJobForm";
 import DashboardDefault from "../components/dashboardDefault";
 import AddCategory from "../components/AddCategory";
 import AddCity from "../components/AddCity";
 
+const pages = {
+  overview: <DashboardDefault />,
+  addJob: <AddJobForm />,
+  categories: <AddCategory />,
+  locations: <AddCity />,
+};
+
 const Dashboard = () => {
-  const [activeComponent, setActiveComponent] = useState("DashboardDefault");
+  const [activePage, setActivePage] = useState("overview");
+
   return (
     <>
-      <Row>
-        <DashNav />
-      </Row>
-      <Row>
-        <Row className="mb-3">
-          <Col
-            md={3}
-            className="bg-success rounded"
-            style={{ height: "100vh" }}
-          >
-            <Row className="p-3 fs-4 fw-bold text-white">
-              <Stack gap={3}>
-                <Button
-                  variant="success border"
-                  onClick={() => setActiveComponent("DashboardDefault")}
-                >
-                  Dashboard
-                </Button>
-                <Button
-                  variant="success border"
-                  onClick={() => setActiveComponent("AddJob")}
-                >
-                  <IoIosAddCircle
-                    size={20}
-                    style={{ marginBottom: 5, marginRight: 5 }}
-                  />
-                  Add Jobs
-                </Button>
-                <Button
-                  variant="success border"
-                  onClick={() => setActiveComponent("AddCategory")}
-                >
-                  {" "}
-                  <IoIosAddCircle
-                    size={20}
-                    style={{ marginBottom: 5, marginRight: 5 }}
-                  />
-                  Add Category
-                </Button>
-                <Button
-                  variant="success border"
-                  onClick={() => setActiveComponent("AddCity")}
-                >
-                  {" "}
-                  <IoIosAddCircle
-                    size={20}
-                    style={{ marginBottom: 5, marginRight: 5 }}
-                  />
-                  Add City
-                </Button>
-              </Stack>
-            </Row>
-          </Col>
-          <Col md={9}>
-            <Row className="m-3">
-              {" "}
-              {(() => {
-                switch (activeComponent) {
-                  case "DashboardDefault":
-                    return <DashboardDefault />;
-                  case "AddJob":
-                    return <AddJobForm />;
-                  case "AddCategory":
-                    return <AddCategory />;
-                  case "AddCity":
-                    return <AddCity />;
-                  default:
-                    return null;
-                }
-              })()}
-            </Row>
-          </Col>
-        </Row>
-      </Row>
+      <NavbarSystem />
+      <main className="dashboard-shell">
+        <Container fluid className="dashboard-layout">
+          <aside className="dashboard-sidebar" aria-label="Dashboard navigation">
+            <span className="dashboard-sidebar-label">WORKSPACE</span>
+            <Nav className="flex-column">
+              <Nav.Link
+                as="button"
+                type="button"
+                active={activePage === "overview"}
+                onClick={() => setActivePage("overview")}
+              >
+                Overview
+              </Nav.Link>
+              <Nav.Link
+                as="button"
+                type="button"
+                active={activePage === "addJob"}
+                onClick={() => setActivePage("addJob")}
+              >
+                <IoIosAddCircle size={19} />
+                Post a job
+              </Nav.Link>
+              <Nav.Link
+                as="button"
+                type="button"
+                active={activePage === "categories"}
+                onClick={() => setActivePage("categories")}
+              >
+                Manage categories
+              </Nav.Link>
+              <Nav.Link
+                as="button"
+                type="button"
+                active={activePage === "locations"}
+                onClick={() => setActivePage("locations")}
+              >
+                Manage locations
+              </Nav.Link>
+            </Nav>
+            <Button
+              as={Link}
+              to="/search"
+              variant="outline-success"
+              className="dashboard-browse-link"
+            >
+              View job board
+            </Button>
+          </aside>
+          <section className="dashboard-content">{pages[activePage]}</section>
+        </Container>
+      </main>
     </>
   );
 };

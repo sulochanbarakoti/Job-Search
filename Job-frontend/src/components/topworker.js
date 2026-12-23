@@ -1,117 +1,106 @@
 import React, { useEffect, useState } from "react";
-import Slider from "react-slick";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
-import { Button, Card, Row } from "react-bootstrap";
-import { cardData } from "../data";
 import axios from "axios";
+import { Button, Card, Col, Container, Row, Spinner } from "react-bootstrap";
+import { Link } from "react-router-dom";
+import getJobImageUrl from "../utils/jobImage";
 
 const Topworker = () => {
-  const [jobData, setJobData] = useState([]);
-  const settings = {
-    centerMode: true,
-    centerPadding: "5%",
-    arrows: true,
-    slidesToShow: 4,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 2000,
-    responsive: [
-      {
-        breakpoint: 768,
-        settings: {
-          arrows: false,
-          centerMode: true,
-          // centerPadding: "80px",
-          slidesToShow: 3,
-          slidesToScroll: 1,
-          autoplay: true,
-          autoplaySpeed: 2000,
-        },
-      },
-      {
-        breakpoint: 480,
-        settings: {
-          arrows: false,
-          centerMode: true,
-          // centerPadding: "80px",
-          slidesToShow: 1,
-          slidesToScroll: 1,
-          autoplay: true,
-          autoplaySpeed: 2000,
-        },
-      },
-    ],
-  };
+  const [jobs, setJobs] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    // fetch backend data
-    const getJobs = async () => {
-      try {
-        const res = await axios.get("http://localhost:3001/api/v1/get/jobs");
-        setJobData(res.data);
-      } catch (error) {
-        console.error(error);
-      }
+    let isMounted = true;
+    axios
+      .get("http://localhost:3001/api/v1/get/jobs")
+      .then((response) => {
+        if (isMounted) {
+          setJobs(Array.isArray(response.data) ? response.data.slice(0, 3) : []);
+        }
+      })
+      .catch(() => {
+        if (isMounted) setHasError(true);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
     };
-    getJobs();
   }, []);
 
-  const getImage = (imagePath) => {
-    const baseUrl = "http://localhost:3001/";
-    const formattedPath = imagePath.replace(/\\/g, "/"); // Replace backslashes with forward slashes
-    const url = baseUrl + formattedPath;
-    console.log(url);
-    return url;
-  };
-
   return (
-    <div className="mb-5">
-      <Row>
-        <div className="text-center fw-bold m-3 h4">Top available jobs</div>
-      </Row>
-      <Slider {...settings}>
-        {jobData
-          ? jobData.map((job) => (
-              <div key={job._id}>
-                <Card id="card-style">
-                  <Card.Img
-                    id="card-image"
-                    variant="top"
-                    src={getImage(job.image)}
-                  />
-                  <Card.Body>
-                    <Card.Title>{job.job_title}</Card.Title>
-                    <Card.Text id="profile-description">
-                      {job.company}
+    <section className="featured-jobs-section">
+      <Container>
+        <div className="section-heading-row">
+          <div>
+            <span className="section-eyebrow">FRESH OPPORTUNITIES</span>
+            <h2>Recently added jobs</h2>
+            <p>Explore a few of the latest openings from employers.</p>
+          </div>
+          <Button as={Link} to="/search" variant="outline-success">
+            Browse all jobs
+          </Button>
+        </div>
+
+        {isLoading ? (
+          <div className="jobs-state" role="status">
+            <Spinner animation="border" size="sm" variant="success" />
+            <span>Loading jobs...</span>
+          </div>
+        ) : hasError ? (
+          <p className="text-danger" role="alert">
+            Jobs are temporarily unavailable. Please try browsing all jobs again.
+          </p>
+        ) : jobs.length ? (
+          <Row className="g-4">
+            {jobs.map((job) => (
+              <Col key={job._id} md={6} lg={4}>
+                <Card className="job-card featured-job-card h-100">
+                  {getJobImageUrl(job.image) && (
+                    <Card.Img
+                      variant="top"
+                      src={getJobImageUrl(job.image)}
+                      alt=""
+                      className="job-card-image"
+                    />
+                  )}
+                  <Card.Body className="d-flex flex-column">
+                    <span className="job-card-category">
+                      {job.category || "New opportunity"}
+                    </span>
+                    <Card.Title>{job.job_title || "Untitled position"}</Card.Title>
+                    <Card.Subtitle className="mb-3 text-muted">
+                      {job.company || "Company"}
+                      {job.location ? ` · ${job.location}` : ""}
+                    </Card.Subtitle>
+                    <Card.Text className="job-card-description">
+                      {job.description || "Contact the employer for more details."}
                     </Card.Text>
-                    <Card.Text>{job.description}</Card.Text>
-                    <Button id="more-button" variant="primary">
-                      More..
+                    <Button
+                      as={Link}
+                      to={`/search?q=${encodeURIComponent(job.job_title || "")}`}
+                      variant="outline-success"
+                      className="mt-auto"
+                    >
+                      View opening
                     </Button>
                   </Card.Body>
                 </Card>
-              </div>
-            ))
-          : cardData.map((card) => (
-              <div key={card.id}>
-                <Card id="card-style">
-                  <Card.Img id="card-image" variant="top" src={card.image} />
-                  <Card.Body>
-                    <Card.Title>{card.title}</Card.Title>
-                    <Card.Text id="profile-description">
-                      {card.jobTitle}
-                    </Card.Text>
-                    <Card.Text>{card.description}</Card.Text>
-                    <Button id="more-button" variant="primary">
-                      More..
-                    </Button>
-                  </Card.Body>
-                </Card>
-              </div>
+              </Col>
             ))}
-      </Slider>
-    </div>
+          </Row>
+        ) : (
+          <div className="jobs-empty-inline">
+            <p>No positions have been posted yet. Check back soon.</p>
+            <Button as={Link} to="/search" variant="outline-success">
+              Explore jobs
+            </Button>
+          </div>
+        )}
+      </Container>
+    </section>
   );
 };
 

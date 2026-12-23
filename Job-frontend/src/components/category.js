@@ -1,72 +1,45 @@
 import React from "react";
-import {
-  Button,
-  Container,
-  Row,
-  Col,
-  Figure,
-  Accordion,
-} from "react-bootstrap";
+import { Button, Col, Container, Image, Row } from "react-bootstrap";
+import { Link } from "react-router-dom";
 import jobImage from "../media/find-a-job.png";
+import { jobsCategories } from "../data";
 
 const Category = () => {
   return (
-    <Container fluid id="bg-grey">
-      <Row>
-        <div className="text-center fw-bold m-3 h4">Category</div>
-      </Row>
-      <Row className="d-flex align-items-center">
-        <Col xs={12} md={6} className="mb-3">
-          <Accordion>
-            <Accordion.Item eventKey="0">
-              <Accordion.Header>
-                <h6>Enginner and Construnction</h6>
-              </Accordion.Header>
-              <Accordion.Body>
-                <ul>
-                  <li>Mechanical Engineer</li>
-                  <li>Electrical Engineer</li>
-                  <li>Builder</li>
-                  <li>Plumber</li>
-                  <li>Electrician</li>
-                </ul>
-              </Accordion.Body>
-            </Accordion.Item>
-            <Accordion.Item eventKey="1">
-              <Accordion.Header>
-                <h6>Art and Design</h6>
-              </Accordion.Header>
-              <Accordion.Body>
-                <ul>
-                  <li>Painter</li>
-                  <li>Graphic Designer</li>
-                  <li>Interior Designer</li>
-                  <li>Multimedia Artist</li>
-                </ul>
-              </Accordion.Body>
-            </Accordion.Item>
-            <Accordion.Item eventKey="2">
-              <Accordion.Header>
-                <h6>Creative Arts</h6>
-              </Accordion.Header>
-              <Accordion.Body>
-                <ul>
-                  <li>Artist</li>
-                  <li>Sculptor</li>
-                  <li>Photographer</li>
-                  <li>Set Designer</li>
-                </ul>
-              </Accordion.Body>
-            </Accordion.Item>
-          </Accordion>
-        </Col>
-        <Col xs={12} md={6}>
-          <Figure>
-            <Figure.Image src={jobImage} />
-          </Figure>
-        </Col>
-      </Row>
-    </Container>
+    <section className="popular-roles-section">
+      <Container>
+        <Row className="align-items-center g-5">
+          <Col lg={7}>
+            <span className="section-eyebrow">EXPLORE THE POSSIBILITIES</span>
+            <h2>Discover work that fits your skills.</h2>
+            <p className="popular-roles-intro">
+              Start with a role you're interested in. Your next opportunity may
+              be closer than you think.
+            </p>
+            <div className="popular-role-list">
+              {jobsCategories.map((category) => (
+                <Button
+                  key={category}
+                  as={Link}
+                  to={`/search?q=${encodeURIComponent(category)}`}
+                  variant="outline-success"
+                >
+                  {category}
+                </Button>
+              ))}
+            </div>
+          </Col>
+          <Col lg={5} className="text-center">
+            <Image
+              src={jobImage}
+              alt="Explore job opportunities"
+              fluid
+              className="popular-roles-illustration"
+            />
+          </Col>
+        </Row>
+      </Container>
+    </section>
   );
 };
 
