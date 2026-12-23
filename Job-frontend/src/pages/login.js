@@ -7,7 +7,8 @@ import findAJob from "../media/find-a-job.png";
 import api from "../utils/api";
 
 const Login = () => {
-  const { setUserData, setMyToken, setIsAdmin } = useContext(UserContext);
+  const { setUserData, setMyToken, setIsAdmin, authLoading } =
+    useContext(UserContext);
   const [userDetail, setUserDetail] = useState({ username: "", password: "" });
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -28,7 +29,7 @@ const Login = () => {
     try {
       const response = await api.post("/login", userDetail);
       const { user } = response.data;
-      setIsAdmin(user.admin);
+      setIsAdmin(Boolean(user.admin));
       setUserData(user.username);
       setMyToken(response.data.token || "");
       navigate(user.admin ? "/dashboard" : "/");
@@ -95,9 +96,13 @@ const Login = () => {
               type="submit"
               variant="success"
               className="auth-submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || authLoading}
             >
-              {isSubmitting ? "Signing in..." : "Sign in"}
+              {isSubmitting
+                ? "Signing in..."
+                : authLoading
+                  ? "Checking session..."
+                  : "Sign in"}
             </Button>
           </Form>
           <p className="auth-switch">

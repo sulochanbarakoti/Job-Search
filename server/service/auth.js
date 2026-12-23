@@ -1,23 +1,30 @@
 const jwt = require("jsonwebtoken");
-require("dotenv").config();
+const User = require("../modules/user");
 
 const verifyToken = (token) => {
+  if (!token || !process.env.MY_SECRET) return null;
   try {
-    if (!token) return false;
-    jwt.verify(token, process.env.MY_SECRET, (error, decoded) => {
-      if (err) {
-        // JWT token verification failed
-        return false;
-      } else {
-        // JWT token verification successful
-        // Proceed with protected route logic
-        return true;
-      }
-    });
-  } catch (e) {
-    console.log(e);
-    res.status(400).send("Invalid Token");
+    return jwt.verify(token, process.env.MY_SECRET);
+  } catch {
+    return null;
   }
 };
 
-module.exports = verifyToken;
+const requireAdmin = async (req, res, next) => {
+  const decoded = verifyToken(req.cookies?.token);
+  if (!decoded?.userID) {
+    return res.status(401).json({ msg: "Please sign in to continue." });
+  }
+
+  try {
+    const user = await User.findById(decoded.userID).select("admin");
+    if (!user) return res.status(401).json({ msg: "Please sign in to continue." });
+    if (!user.admin) return res.status(403).json({ msg: "Admin access required." });
+    return next();
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ msg: "Unable to verify admin access." });
+  }
+};
+
+module.exports = { verifyToken, requireAdmin };

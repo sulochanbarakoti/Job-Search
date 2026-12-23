@@ -1,7 +1,5 @@
 const User = require("../modules/user");
-const getToken = require("../service/auth");
 const bcrypt = require("bcrypt");
-const cookiesParser = require("cookie-parser");
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
 
@@ -46,36 +44,47 @@ const createUser = async (req, res) => {
 
 //user login logic
 const userLogin = async (req, res) => {
-  // console.log(req.body);
   const { username, password } = req.body;
-  const user = await User.findOne({ $or: [{ username }, { email: username }] });
-  if (!user) return res.status(400).json({ msg: "Invalid credentials" });
+  if (!process.env.MY_SECRET) {
+    return res
+      .status(500)
+      .json({ msg: "Login is not configured on the server." });
+  }
 
-  const isMatch = await bcrypt.compare(password, user.password);
-  if (!isMatch) return res.status(400).json({ msg: "Invalid Credentials" });
+  try {
+    const user = await User.findOne({
+      $or: [{ username }, { email: username }],
+    });
+    if (!user) return res.status(400).json({ msg: "Invalid credentials" });
 
-  // Return jsonwebtoken
-  const getToken = (userID) => {
-    return jwt.sign({ userID }, process.env.MY_SECRET, { expiresIn: "1h" });
-  };
-  const token = getToken(user._id);
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) return res.status(400).json({ msg: "Invalid credentials" });
 
-  res.cookie("token", token, {
-    maxAge: 3600000, // 1 hour expiration time
-    httpOnly: true, // Cookie inaccessible to JavaScript
-    sameSite: "strict", // Prevent CSRF attacks
-    secure: true, // Enable for HTTPS only
-  });
+    const token = jwt.sign({ userID: user._id }, process.env.MY_SECRET, {
+      expiresIn: "1h",
+    });
+    const isProduction = process.env.NODE_ENV === "production";
 
-  res.status(200).json({
-    msg: "Logged in Successfully!",
-    user: {
-      id: user.id,
-      username: user.username,
-      email: user.email,
-      admin: user.admin,
-    },
-  });
+    res.cookie("token", token, {
+      maxAge: 3600000,
+      httpOnly: true,
+      sameSite: isProduction ? "none" : "lax",
+      secure: isProduction,
+    });
+
+    return res.status(200).json({
+      msg: "Logged in successfully.",
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        admin: user.admin,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ msg: "Unable to sign in right now." });
+  }
 };
 
 module.exports = { createUser, userLogin };

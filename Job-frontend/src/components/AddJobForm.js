@@ -38,7 +38,7 @@ const AddJobForm = () => {
         setCities(cityResponse.data);
       } catch {
         setOptionsError(
-          "Categories and locations couldn't be loaded. Please refresh and try again."
+          "Categories and locations couldn't be loaded. Please refresh and try again.",
         );
       }
     };
@@ -84,7 +84,8 @@ const AddJobForm = () => {
       form.reset();
     } catch (error) {
       setErrorMessage(
-        error.response?.data?.msg || "Unable to add this job. Please try again."
+        error.response?.data?.msg ||
+          "Unable to add this job. Please try again.",
       );
     } finally {
       setIsSubmitting(false);
@@ -92,7 +93,7 @@ const AddJobForm = () => {
   };
 
   return (
-    <Container className="job-editor">
+    <Container className="job-editor" style={{ padding: "20px" }}>
       <div className="job-editor-heading">
         <span className="section-eyebrow">EMPLOYER TOOLS</span>
         <h1>Post a job</h1>

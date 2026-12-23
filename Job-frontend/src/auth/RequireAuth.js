@@ -3,7 +3,15 @@ import { Navigate } from "react-router-dom";
 import { UserContext } from "../context/userContext";
 
 const RequireAuth = ({ children, adminOnly = false }) => {
-  const { userData, isAdmin } = useContext(UserContext);
+  const { userData, isAdmin, authLoading } = useContext(UserContext);
+
+  if (authLoading) {
+    return (
+      <div className="jobs-state" role="status">
+        Checking your session...
+      </div>
+    );
+  }
 
   if (!userData || (adminOnly && !isAdmin)) {
     return <Navigate to={userData ? "/" : "/login"} replace />;

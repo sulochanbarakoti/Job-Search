@@ -1,8 +1,9 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { Button, Container, Image, Nav, Navbar } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../media/logo.jpg";
 import { UserContext } from "../context/userContext";
+import api from "../utils/api";
 
 const NavbarSystem = () => {
   const {
@@ -13,12 +14,20 @@ const NavbarSystem = () => {
     setIsAdmin,
   } = useContext(UserContext);
   const navigate = useNavigate();
+  const [logoutError, setLogoutError] = useState("");
 
-  const handleLogout = () => {
-    setUserData("");
-    setMyToken("");
-    setIsAdmin(false);
-    navigate("/");
+  const handleLogout = async () => {
+    setLogoutError("");
+    try {
+      await api.post("/logout");
+      setUserData("");
+      setMyToken("");
+      setIsAdmin(false);
+      navigate("/");
+    } catch (error) {
+      console.error("Unable to sign out.", error);
+      setLogoutError("Unable to sign out. Please try again.");
+    }
   };
 
   return (
@@ -62,6 +71,11 @@ const NavbarSystem = () => {
             )}
           </Nav>
         </Navbar.Collapse>
+        {logoutError && (
+          <span className="text-danger" role="alert">
+            {logoutError}
+          </span>
+        )}
       </Container>
     </Navbar>
   );
