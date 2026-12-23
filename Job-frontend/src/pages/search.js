@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-import axios from "axios";
 import {
   Alert,
   Badge,
@@ -18,8 +17,7 @@ import NavbarSystem from "../components/navbar";
 import Footer from "../components/footer";
 import { finlandCities } from "../data";
 import getJobImageUrl from "../utils/jobImage";
-
-const jobsEndpoint = "http://localhost:3001/api/v1/get/jobs";
+import api from "../utils/api";
 
 const applicationLink = (instructions) => {
   if (!instructions) return "";
@@ -58,7 +56,7 @@ const Search = () => {
       setIsLoading(true);
       setErrorMessage("");
       try {
-        const response = await axios.get(jobsEndpoint);
+        const response = await api.get("/get/jobs");
         if (isMounted) setJobs(Array.isArray(response.data) ? response.data : []);
       } catch {
         if (isMounted) {

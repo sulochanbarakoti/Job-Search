@@ -1,10 +1,10 @@
 import React, { useContext, useState } from "react";
 import { Alert, Button, Form } from "react-bootstrap";
-import axios from "axios";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { UserContext } from "../context/userContext";
 import logo from "../media/logo.jpg";
 import findAJob from "../media/find-a-job.png";
+import api from "../utils/api";
 
 const Login = () => {
   const { setUserData, setMyToken, setIsAdmin } = useContext(UserContext);
@@ -26,10 +26,7 @@ const Login = () => {
     setIsSubmitting(true);
 
     try {
-      const response = await axios.post(
-        "http://localhost:3001/api/v1/login",
-        userDetail
-      );
+      const response = await api.post("/login", userDetail);
       const { user } = response.data;
       setIsAdmin(user.admin);
       setUserData(user.username);

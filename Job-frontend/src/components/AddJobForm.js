@@ -1,6 +1,6 @@
-import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { Alert, Button, Col, Container, Form, Row } from "react-bootstrap";
+import api from "../utils/api";
 
 const emptyForm = {
   job_title: "",
@@ -31,8 +31,8 @@ const AddJobForm = () => {
     const fetchOptions = async () => {
       try {
         const [categoryResponse, cityResponse] = await Promise.all([
-          axios.get("http://localhost:3001/api/v1/add/category"),
-          axios.get("http://localhost:3001/api/v1/add/city"),
+          api.get("/add/category"),
+          api.get("/add/city"),
         ]);
         setCategories(categoryResponse.data);
         setCities(cityResponse.data);
@@ -77,10 +77,7 @@ const AddJobForm = () => {
     });
 
     try {
-      const response = await axios.post(
-        "http://localhost:3001/api/v1/create/job",
-        payload
-      );
+      const response = await api.post("/create/job", payload);
       setMessage(response.data.msg || "Job added successfully.");
       setFormData(emptyForm);
       setValidated(false);

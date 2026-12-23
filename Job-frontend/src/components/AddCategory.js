@@ -1,4 +1,3 @@
-import axios from "axios";
 import React, { useEffect, useState } from "react";
 import {
   Col,
@@ -10,6 +9,7 @@ import {
   Table,
 } from "react-bootstrap";
 import { MdDeleteForever } from "react-icons/md";
+import api from "../utils/api";
 
 const AddCategory = () => {
   const [getCategory, setGetCategory] = useState([]);
@@ -20,9 +20,7 @@ const AddCategory = () => {
   useEffect(() => {
     const getCategories = async () => {
       try {
-        const res = await axios.get(
-          "http://localhost:3001/api/v1/add/category"
-        );
+        const res = await api.get("/add/category");
         setGetCategory(res.data);
       } catch (error) {
         console.error(error);
@@ -36,10 +34,7 @@ const AddCategory = () => {
   const handleSave = async (event) => {
     event.preventDefault();
     try {
-      const response = await axios.post(
-        "http://localhost:3001/api/v1/add/category",
-        categoryName
-      );
+      const response = await api.post("/add/category", categoryName);
       setMsg(response.data.msg);
       setMessageType("success");
       setGetCategory((previous) => [...previous, response.data.category]);
@@ -59,9 +54,7 @@ const AddCategory = () => {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure?")) {
       try {
-        const response = await axios.delete(
-          `http://localhost:3001/api/v1/delete/category/${id}`
-        );
+        const response = await api.delete(`/delete/category/${id}`);
         setMsg(response.data.msg);
         setMessageType("success");
         setGetCategory((previous) =>

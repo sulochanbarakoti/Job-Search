@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { Alert, Button, Form } from "react-bootstrap";
-import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../media/logo.jpg";
 import findAJob from "../media/find-a-job.png";
+import api from "../utils/api";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -41,10 +41,7 @@ const Signup = () => {
     });
 
     try {
-      const response = await axios.post(
-        "http://localhost:3001/api/v1/signup",
-        payload
-      );
+      const response = await api.post("/signup", payload);
       navigate("/login", {
         state: {
           message: response.data.msg || "Your account has been created. Sign in to get started.",

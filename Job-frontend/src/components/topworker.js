@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import { Button, Card, Col, Container, Row, Spinner } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import getJobImageUrl from "../utils/jobImage";
+import api from "../utils/api";
 
 const Topworker = () => {
   const [jobs, setJobs] = useState([]);
@@ -11,8 +11,8 @@ const Topworker = () => {
 
   useEffect(() => {
     let isMounted = true;
-    axios
-      .get("http://localhost:3001/api/v1/get/jobs")
+    api
+      .get("/get/jobs")
       .then((response) => {
         if (isMounted) {
           setJobs(Array.isArray(response.data) ? response.data.slice(0, 3) : []);

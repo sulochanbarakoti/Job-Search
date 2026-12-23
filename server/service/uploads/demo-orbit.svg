@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-labelledby="title">
+  <title id="title">Orbit Analytics Demo</title>
+  <rect width="600" height="300" rx="24" fill="#17233e"/>
+  <circle cx="124" cy="150" r="66" fill="#27385d"/>
+  <ellipse cx="124" cy="150" rx="48" ry="19" fill="none" stroke="#65c9d6" stroke-width="7" transform="rotate(-35 124 150)"/>
+  <circle cx="124" cy="150" r="12" fill="#f2bb64"/>
+  <circle cx="164" cy="120" r="8" fill="#f2bb64"/>
+  <text x="220" y="145" fill="#fff" font-family="Arial, sans-serif" font-size="37" font-weight="700">ORBIT</text>
+  <text x="223" y="188" fill="#aebbd6" font-family="Arial, sans-serif" font-size="21" letter-spacing="5">ANALYTICS · DEMO</text>
+</svg>

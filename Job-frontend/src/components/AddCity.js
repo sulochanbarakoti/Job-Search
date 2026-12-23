@@ -8,8 +8,8 @@ import {
   Alert,
   Table,
 } from "react-bootstrap";
-import axios from "axios";
 import { MdDeleteForever } from "react-icons/md";
+import api from "../utils/api";
 
 const AddCity = () => {
   const [getCity, setGetCity] = useState([]);
@@ -20,9 +20,7 @@ const AddCity = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get(
-          "http://localhost:3001/api/v1/add/city"
-        );
+        const response = await api.get("/add/city");
         setGetCity(response.data);
       } catch (error) {
         console.error(error);
@@ -35,10 +33,7 @@ const AddCity = () => {
 
   const handleSave = async () => {
     try {
-      const response = await axios.post(
-        "http://localhost:3001/api/v1/add/city",
-        cityName
-      );
+      const response = await api.post("/add/city", cityName);
       setMsg(response.data.msg);
       setMessageType("success");
       setGetCity((previous) => [...previous, response.data.city]);
@@ -58,9 +53,7 @@ const AddCity = () => {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure?")) {
       try {
-        const response = await axios.delete(
-          `http://localhost:3001/api/v1/delete/city/${id}`
-        );
+        const response = await api.delete(`/delete/city/${id}`);
         setMsg(response.data.msg);
         setMessageType("success");
         setGetCity((previous) => previous.filter((city) => city._id !== id));

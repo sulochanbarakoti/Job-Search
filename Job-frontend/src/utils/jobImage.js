@@ -1,3 +1,5 @@
+import { API_ORIGIN } from "./api";
+
 const jobImageUrl = (imagePath) => {
   if (!imagePath) return "";
   if (/^https?:\/\//i.test(imagePath)) return imagePath;
@@ -5,12 +7,12 @@ const jobImageUrl = (imagePath) => {
   const normalizedPath = imagePath.replace(/\\/g, "/");
   const serviceIndex = normalizedPath.indexOf("/service/");
   if (serviceIndex !== -1) {
-    return `http://localhost:3001${normalizedPath.slice(serviceIndex)}`;
+    return `${API_ORIGIN}${normalizedPath.slice(serviceIndex)}`;
   }
   if (normalizedPath.startsWith("service/")) {
-    return `http://localhost:3001/${normalizedPath}`;
+    return `${API_ORIGIN}/${normalizedPath}`;
   }
-  return `http://localhost:3001/${normalizedPath.replace(/^\/+/, "")}`;
+  return `${API_ORIGIN}/${normalizedPath.replace(/^\/+/, "")}`;
 };
 
 export default jobImageUrl;

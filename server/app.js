@@ -1,9 +1,9 @@
 const express = require("express");
 const cors = require("cors");
 const connectDb = require("./db/connect");
-require("dotenv").config();
 const path = require("path");
 const cookieParser = require("cookie-parser");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const app = express();
 const route = require("./routes/route");
@@ -18,13 +18,19 @@ app.use("/api/v1", route);
 
 const start = async () => {
   try {
-    await connectDb(process.env.MANGO_URL);
-    //SERVER ON
-    app.listen(process.env.PORT, () => {
-      console.log("Server is running on port 3001");
+    const mongoUrl = process.env.MONGO_URL || process.env.MANGO_URL;
+    if (!mongoUrl) {
+      throw new Error("Set MONGO_URL in server/.env before starting the server.");
+    }
+
+    await connectDb(mongoUrl);
+    const port = Number(process.env.PORT) || 3001;
+    app.listen(port, () => {
+      console.log(`Server is running on port ${port}`);
     });
   } catch (error) {
     console.error(error);
+    process.exitCode = 1;
   }
 };
 

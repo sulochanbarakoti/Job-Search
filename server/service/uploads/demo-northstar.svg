@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-labelledby="title">
+  <title id="title">Northstar Labs Demo</title>
+  <rect width="600" height="300" rx="24" fill="#102c46"/>
+  <circle cx="124" cy="150" r="66" fill="#1e526b"/>
+  <path d="m124 91 15 43 43 16-43 15-15 43-16-43-43-15 43-16z" fill="#73e0c1"/>
+  <text x="220" y="145" fill="#fff" font-family="Arial, sans-serif" font-size="38" font-weight="700">NORTHSTAR</text>
+  <text x="223" y="188" fill="#a8c3d4" font-family="Arial, sans-serif" font-size="21" letter-spacing="5">LABS · DEMO</text>
+</svg>

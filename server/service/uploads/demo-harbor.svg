@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-labelledby="title">
+  <title id="title">Harbor Health Demo</title>
+  <rect width="600" height="300" rx="24" fill="#e9f4f6"/>
+  <circle cx="124" cy="150" r="66" fill="#c9e6e9"/>
+  <path d="M114 103h20v37h37v20h-37v37h-20v-37H77v-20h37z" fill="#167b87"/>
+  <text x="220" y="145" fill="#155260" font-family="Arial, sans-serif" font-size="35" font-weight="700">HARBOR</text>
+  <text x="223" y="188" fill="#56868e" font-family="Arial, sans-serif" font-size="21" letter-spacing="4">HEALTH · DEMO</text>
+</svg>

@@ -1,9 +1,7 @@
-import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { Alert, Button, Card, Col, Container, Image, Row, Spinner } from "react-bootstrap";
 import getJobImageUrl from "../utils/jobImage";
-
-const jobsEndpoint = "http://localhost:3001/api/v1/get/jobs";
+import api from "../utils/api";
 
 const DashboardDefault = () => {
   const [jobs, setJobs] = useState([]);
@@ -13,8 +11,8 @@ const DashboardDefault = () => {
 
   useEffect(() => {
     let isMounted = true;
-    axios
-      .get(jobsEndpoint)
+    api
+      .get("/get/jobs")
       .then((response) => {
         if (isMounted) {
           setJobs(Array.isArray(response.data) ? response.data : []);
@@ -37,9 +35,7 @@ const DashboardDefault = () => {
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      const response = await axios.delete(
-        `http://localhost:3001/api/v1/delete/job/${id}`
-      );
+      const response = await api.delete(`/delete/job/${id}`);
       setJobs((previous) => previous.filter((job) => job._id !== id));
       setSuccessMessage(response.data.msg || "Job deleted.");
     } catch (error) {
