@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 const cities = ["Helsinki", "Espoo", "Tampere", "Vantaa", "Oulu", "Turku", "Jyväskylä", "Lahti", "Kuopio", "Kouvola"];
 const JOB_LIMIT = 12;
@@ -88,7 +89,7 @@ async function fetchJobs(query: string, city: string, category: string): Promise
   return jobs.slice(0, JOB_LIMIT);
 }
 
-export default async function SearchPage({
+async function SearchResults({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; city?: string; category?: string }>;
@@ -112,6 +113,86 @@ export default async function SearchPage({
   }
 
   return (
+    <>
+      <form className="jobs-filter-panel" action="/search" method="get">
+        <input name="q" defaultValue={query} type="search" aria-label="Job title or keyword" placeholder="Try designer, engineer, or a company" />
+        <select name="city" defaultValue={city} aria-label="Location">
+          <option value="">All locations</option>
+          {cities.map((location) => <option key={location} value={location}>{location}</option>)}
+        </select>
+        <select name="category" defaultValue={category} aria-label="Category">
+          <option value="">All categories</option>
+          <option>Software Developer</option>
+          <option>Carpenter</option>
+          <option>Plumber</option>
+          <option>Lawyer</option>
+          <option>Automotive Technician</option>
+          <option>Legal Assistant</option>
+          <option>Photographer</option>
+        </select>
+        <button type="submit">Search</button>
+      </form>
+      <div className="section-heading-row">
+        <h2>Open positions</h2>
+        {!jobFeedError && jobs.length > 0 && (
+          <span className="jobs-result-count">Showing {jobs.length} of up to {JOB_LIMIT} jobs</span>
+        )}
+      </div>
+      {jobFeedError ? (
+        <div className="jobs-empty-state" role="alert">
+          <div className="jobs-empty-icon" aria-hidden="true">!</div>
+          <h2>Jobs are temporarily unavailable</h2>
+          <p>We couldn&apos;t load the latest openings. Please try again shortly.</p>
+        </div>
+      ) : jobs.length > 0 ? (
+        <>
+          <div className="jobs-list">
+            {jobs.map((job) => (
+              <article className="job-card" key={job.id}>
+                <div className="job-card-heading">
+                  <div>
+                    <h3>
+                      <a href={job.url} target="_blank" rel="noopener noreferrer">{job.jobTitle}</a>
+                    </h3>
+                    <p className="job-card-company">{job.companyName}</p>
+                  </div>
+                  <span className="job-card-location">{job.jobGeo}</span>
+                </div>
+                <p className="job-card-excerpt">{job.jobExcerpt}</p>
+                <div className="job-card-footer">
+                  <div className="job-card-tags">
+                    {job.jobType?.map((type) => <span key={type}>{type}</span>)}
+                    {job.jobIndustry?.map((industry) => <span key={industry}>{industry}</span>)}
+                  </div>
+                  <a className="job-card-link" href={job.url} target="_blank" rel="noopener noreferrer">
+                    View job on Jobicy <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="jobs-attribution">
+            Job listings provided by <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a>.
+          </p>
+        </>
+      ) : (
+        <div className="jobs-empty-state">
+          <div className="jobs-empty-icon" aria-hidden="true">⌕</div>
+          <h2>No jobs to show just yet</h2>
+          <p>We couldn&apos;t find openings for those filters. Try another search, or check back soon.</p>
+          <Link className="outline-button" href="/search">Clear filters</Link>
+        </div>
+      )}
+    </>
+  );
+}
+
+export default function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; city?: string; category?: string }>;
+}) {
+  return (
     <main className="jobs-page">
       <div className="container-grid">
         <div className="jobs-page-heading">
@@ -119,75 +200,15 @@ export default async function SearchPage({
           <h1>Find your next job</h1>
           <p>Search current openings and find the right fit for your skills.</p>
         </div>
-        <form className="jobs-filter-panel" action="/search" method="get">
-          <input name="q" defaultValue={query} type="search" aria-label="Job title or keyword" placeholder="Try designer, engineer, or a company" />
-          <select name="city" defaultValue={city} aria-label="Location">
-            <option value="">All locations</option>
-            {cities.map((location) => <option key={location} value={location}>{location}</option>)}
-          </select>
-          <select name="category" defaultValue={category} aria-label="Category">
-            <option value="">All categories</option>
-            <option>Software Developer</option>
-            <option>Carpenter</option>
-            <option>Plumber</option>
-            <option>Lawyer</option>
-            <option>Automotive Technician</option>
-            <option>Legal Assistant</option>
-            <option>Photographer</option>
-          </select>
-          <button type="submit">Search</button>
-        </form>
-        <div className="section-heading-row">
-          <h2>Open positions</h2>
-          {!jobFeedError && jobs.length > 0 && (
-            <span className="jobs-result-count">Showing {jobs.length} of up to {JOB_LIMIT} jobs</span>
-          )}
-        </div>
-        {jobFeedError ? (
-          <div className="jobs-empty-state" role="alert">
-            <div className="jobs-empty-icon" aria-hidden="true">!</div>
-            <h2>Jobs are temporarily unavailable</h2>
-            <p>We couldn&apos;t load the latest openings. Please try again shortly.</p>
-          </div>
-        ) : jobs.length > 0 ? (
-          <>
-            <div className="jobs-list">
-              {jobs.map((job) => (
-                <article className="job-card" key={job.id}>
-                  <div className="job-card-heading">
-                    <div>
-                      <h3>
-                        <a href={job.url} target="_blank" rel="noopener noreferrer">{job.jobTitle}</a>
-                      </h3>
-                      <p className="job-card-company">{job.companyName}</p>
-                    </div>
-                    <span className="job-card-location">{job.jobGeo}</span>
-                  </div>
-                  <p className="job-card-excerpt">{job.jobExcerpt}</p>
-                  <div className="job-card-footer">
-                    <div className="job-card-tags">
-                      {job.jobType?.map((type) => <span key={type}>{type}</span>)}
-                      {job.jobIndustry?.map((industry) => <span key={industry}>{industry}</span>)}
-                    </div>
-                    <a className="job-card-link" href={job.url} target="_blank" rel="noopener noreferrer">
-                      View job on Jobicy <span aria-hidden="true">→</span>
-                    </a>
-                  </div>
-                </article>
-              ))}
+        <Suspense
+          fallback={
+            <div className="jobs-empty-state" role="status">
+              <p>Loading job listings...</p>
             </div>
-            <p className="jobs-attribution">
-              Job listings provided by <a href="https://jobicy.com/" target="_blank" rel="noopener noreferrer">Jobicy</a>.
-            </p>
-          </>
-        ) : (
-          <div className="jobs-empty-state">
-            <div className="jobs-empty-icon" aria-hidden="true">⌕</div>
-            <h2>No jobs to show just yet</h2>
-            <p>We couldn&apos;t find openings for those filters. Try another search, or check back soon.</p>
-            <Link className="outline-button" href="/search">Clear filters</Link>
-          </div>
-        )}
+          }
+        >
+          <SearchResults searchParams={searchParams} />
+        </Suspense>
       </div>
     </main>
   );
